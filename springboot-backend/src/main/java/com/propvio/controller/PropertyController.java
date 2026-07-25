@@ -59,6 +59,15 @@ public class PropertyController {
         )));
     }
 
+    // GET /api/product/recommendations?location=Hyderabad&limit=6
+    @GetMapping("/api/product/recommendations")
+    public ResponseEntity<ApiResponse<?>> recommendations(
+            @RequestParam String location,
+            @RequestParam(defaultValue = "6") int limit) {
+        List<Property> props = propertyService.findByLocationKeyword(location, limit);
+        return ResponseEntity.ok(ApiResponse.ok(props));
+    }
+
     @GetMapping("/api/product/single")
     public ResponseEntity<ApiResponse<?>> getSingle(@RequestParam Long id,
                                                      @AuthenticationPrincipal User currentUser) {
@@ -136,11 +145,18 @@ public class PropertyController {
         if (opt.isEmpty()) return ResponseEntity.status(404).body(ApiResponse.fail("Not found"));
 
         Property p = opt.get();
-        if (!p.getPostedBy().equals(user.getId())) {
+        if (!user.getId().equals(p.getPostedBy())) {
             return ResponseEntity.status(403).body(ApiResponse.fail("Not your listing"));
         }
 
         updatePropertyFromMap(p, data);
+
+        if (data.containsKey("imageUrls") && data.get("imageUrls") != null) {
+            @SuppressWarnings("unchecked")
+            List<String> urls = (List<String>) data.get("imageUrls");
+            if (!urls.isEmpty()) p.setImage(urls);
+        }
+
         p.setStatus("pending");
         Property updated = propertyService.save(p);
         return ResponseEntity.ok(ApiResponse.ok("Listing updated.", Map.of("id", updated.getId())));
@@ -153,7 +169,7 @@ public class PropertyController {
         if (opt.isEmpty()) return ResponseEntity.status(404).body(ApiResponse.fail("Not found"));
 
         Property p = opt.get();
-        if (!p.getPostedBy().equals(user.getId())) {
+        if (!user.getId().equals(p.getPostedBy())) {
             return ResponseEntity.status(403).body(ApiResponse.fail("Not your listing"));
         }
 

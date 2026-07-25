@@ -60,6 +60,10 @@ public class PropertyService {
         );
     }
 
+    public List<Property> findByLocationKeyword(String location, int limit) {
+        return propertyRepo.findByLocationKeyword(location, PageRequest.of(0, limit));
+    }
+
     // Expire listings cron — replaces expireListings.js
     @Scheduled(fixedDelay = 60_000)
     @Transactional

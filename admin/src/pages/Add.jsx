@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import apiClient from '../services/apiClient';
-import { Upload, X, Plus, Home, MapPin, Phone, DollarSign, BedDouble, Bath, Maximize, Link as LinkIcon, CheckSquare, Square } from 'lucide-react';
+import { Upload, X, Plus, Home, MapPin, Phone, DollarSign, BedDouble, Bath, Maximize, CheckSquare, Square } from 'lucide-react';
 import { AMENITIES_LIST } from '../constants/amenities';
 import { cn } from '../lib/utils';
+import MapLocationPicker from '../components/MapLocationPicker';
 
 const PROPERTY_TYPES = ['House', 'Apartment', 'Office', 'Villa'];
 const AVAILABILITY_TYPES = ['rent', 'buy'];
@@ -186,7 +187,7 @@ const PropertyForm = () => {
           {/* Location & Pricing */}
           <div className="bg-white rounded-2xl p-6 border border-[#E6D5C3] shadow-card">
             <SectionHeader icon={MapPin} title="Location & Pricing" />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 mb-4">
               <div>
                 <label htmlFor="price" className={labelClass}>Price (₹)</label>
                 <div className="relative">
@@ -205,7 +206,7 @@ const PropertyForm = () => {
                     placeholder="e.g. Bandra West, Mumbai" className={cn(inputClass, 'pl-10')} />
                 </div>
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <label htmlFor="phone" className={labelClass}>Contact Phone</label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
@@ -214,18 +215,19 @@ const PropertyForm = () => {
                     placeholder="+91 98765 43210" className={cn(inputClass, 'pl-10')} />
                 </div>
               </div>
-              <div>
-                <label htmlFor="googleMapLink" className={labelClass}>
-                  Google Maps Link <span className="text-[#9CA3AF] font-normal">(optional)</span>
-                </label>
-                <div className="relative">
-                  <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
-                  <input type="url" id="googleMapLink" name="googleMapLink"
-                    value={formData.googleMapLink} onChange={handleInputChange}
-                    placeholder="https://maps.google.com/..." className={cn(inputClass, 'pl-10')} />
-                </div>
-              </div>
             </div>
+
+            {/* Map location picker — replaces the plain googleMapLink input */}
+            <MapLocationPicker
+              value={formData.googleMapLink}
+              onChange={(link) => setFormData((prev) => ({ ...prev, googleMapLink: link }))}
+              onAddressFound={(addr) => {
+                // Auto-fill location field if it's empty
+                if (!formData.location) {
+                  setFormData((prev) => ({ ...prev, location: addr }));
+                }
+              }}
+            />
           </div>
 
           {/* Property Details */}

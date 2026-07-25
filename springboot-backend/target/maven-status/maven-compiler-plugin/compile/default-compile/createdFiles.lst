@@ -27,6 +27,7 @@ com\propvio\config\CorsConfig.class
 com\propvio\controller\ImageKitTestController.class
 com\propvio\repository\AdminRepository.class
 com\propvio\model\AdminActivityLog.class
+com\propvio\controller\MapsProxyController.class
 com\propvio\security\JwtFilter.class
 com\propvio\config\CorsConfig$1.class
 com\propvio\config\SecurityConfig.class

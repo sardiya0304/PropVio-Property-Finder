@@ -7,6 +7,7 @@ import com.propvio.model.User;
 import com.propvio.repository.AppointmentRepository;
 import com.propvio.repository.PropertyRepository;
 import com.propvio.repository.UserRepository;
+import com.propvio.service.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,6 +25,7 @@ public class AppointmentController {
     private final AppointmentRepository appointmentRepo;
     private final PropertyRepository propertyRepo;
     private final UserRepository userRepo;
+    private final EmailService emailService;
 
     // GET /api/appointments  AND  GET /api/appointments/user  (frontend alias)
     @GetMapping({"", "/user"})
@@ -45,12 +47,13 @@ public class AppointmentController {
 
         if (user != null) {
             a.setUserId(user.getId());
-        } else {
-            // Guest booking — store name/email/phone directly
-            a.setGuestName((String)  body.getOrDefault("name", ""));
-            a.setGuestEmail((String) body.getOrDefault("email", ""));
-            a.setGuestPhone((String) body.getOrDefault("phone", ""));
         }
+        // Always capture the contact details entered in the booking form — even for
+        // logged-in users — so the confirmation email goes to the email the person
+        // actually typed in the form (the primary recipient), not just their account email.
+        a.setGuestName((String)  body.getOrDefault("name", ""));
+        a.setGuestEmail((String) body.getOrDefault("email", ""));
+        a.setGuestPhone((String) body.getOrDefault("phone", ""));
 
         return ResponseEntity.ok(ApiResponse.ok("Appointment booked.", appointmentRepo.save(a)));
     }
@@ -159,14 +162,60 @@ public class AppointmentController {
                 return ResponseEntity.status(404).body(res);
             }
             Appointment a = opt.get();
+            String previousStatus = a.getStatus();
             a.setStatus(status);
             appointmentRepo.save(a);
+
+            // Fire email only when status actually changes
+            if (!status.equals(previousStatus)) {
+                triggerStatusEmail(a, status);
+            }
+
             res.put("success", true);
             res.put("message", "Status updated");
             return ResponseEntity.ok(res);
         } catch (Exception e) {
             res.put("success", false); res.put("message", "Failed to update status");
             return ResponseEntity.badRequest().body(res);
+        }
+    }
+
+    private void triggerStatusEmail(Appointment a, String status) {
+        // Resolve recipient name + email. The email entered in the booking form
+        // (guestEmail) is the PRIMARY recipient — fall back to the registered
+        // user's account email only when the form email is missing.
+        String recipientEmail = null;
+        String recipientName  = null;
+
+        if (a.getGuestEmail() != null && !a.getGuestEmail().isBlank()) {
+            recipientEmail = a.getGuestEmail();
+            recipientName  = (a.getGuestName() != null && !a.getGuestName().isBlank())
+                    ? a.getGuestName() : "Guest";
+        } else if (a.getUserId() != null) {
+            User u = userRepo.findById(a.getUserId()).orElse(null);
+            if (u != null) {
+                recipientEmail = u.getEmail();
+                recipientName  = u.getName();
+            }
+        }
+
+        if (recipientEmail == null || recipientEmail.isBlank()) {
+            return; // no email to notify
+        }
+
+        String propertyTitle = propertyRepo.findById(a.getPropertyId())
+                .map(p -> p.getTitle())
+                .orElse("the property");
+
+        String dateStr = a.getDate() != null ? a.getDate().toString() : "";
+
+        switch (status) {
+            case "confirmed" -> emailService.sendAppointmentConfirmed(
+                    recipientEmail, recipientName, propertyTitle,
+                    dateStr, a.getTime(), a.getMeetingLink());
+            case "cancelled" -> emailService.sendAppointmentCancelled(
+                    recipientEmail, recipientName, propertyTitle,
+                    dateStr, a.getCancelReason());
         }
     }
 

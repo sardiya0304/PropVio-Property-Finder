@@ -39,7 +39,7 @@ public class SecurityConfig {
                                  "/api/user/admin",
                                  "/api/users/admin").permitAll()
 
-                // Public product/property reads
+                // Public product/property reads (list, single, filter, recommendations)
                 .requestMatchers(HttpMethod.GET, "/api/product/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/properties/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/news/**").permitAll()
@@ -59,6 +59,9 @@ public class SecurityConfig {
 
                 // Health / actuator / error page
                 .requestMatchers("/actuator/**", "/api/health/**", "/error").permitAll()
+
+                // Google Maps URL resolver (used by NearbyFacilities to follow shortened links)
+                .requestMatchers("/api/util/resolve-maps").permitAll()
 
                 // ImageKit diagnostic tests — remove after confirming uploads work
                 .requestMatchers("/api/test/**").permitAll()

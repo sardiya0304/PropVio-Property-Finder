@@ -58,6 +58,10 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
         Pageable pageable
     );
 
+    // For homepage recommendations — searches by location keyword, newest first
+    @Query("SELECT p FROM Property p WHERE LOWER(p.location) LIKE LOWER(CONCAT('%', :location, '%')) ORDER BY p.createdAt DESC")
+    List<Property> findByLocationKeyword(@Param("location") String location, Pageable pageable);
+
     // For AI Hub search — filters by city, type, beds, price
     @Query("""
         SELECT p FROM Property p
