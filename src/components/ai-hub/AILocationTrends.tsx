@@ -8,7 +8,7 @@ import {
   ChevronRight,
   BarChart3,
 } from 'lucide-react';
-import type { LocationData, LocationAnalysis } from '../../pages/AIPropertyHubPage';
+import type { LocationData, LocationAnalysis } from '../../types/ai-hub';
 
 interface Props {
   locations: LocationData[];

@@ -11,6 +11,7 @@ import PropertyAmenities from '../components/property-details/PropertyAmenities'
 import PropertyLocation from '../components/property-details/PropertyLocation';
 import NearbyFacilities from '../components/property-details/NearbyFacilities';
 import ScheduleViewingCard from '../components/property-details/ScheduleViewingCard';
+import SimilarProperties from '../components/property-details/SimilarProperties';
 import { propertiesAPI } from '../services/api';
 import { useSEO } from '../hooks/useSEO';
 import StructuredData from '../components/common/StructuredData';
@@ -214,6 +215,13 @@ const PropertyDetailsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* AI Similar Properties */}
+      <SimilarProperties
+        location={property.location}
+        currentId={property._id}
+        city={city}
+      />
 
       {/* Simple Footer */}
       <SimpleFooter />

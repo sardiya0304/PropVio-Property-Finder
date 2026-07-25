@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
+import { utilAPI } from '../../services/api';
 
 interface Facility {
   id: string;
@@ -66,29 +67,102 @@ function categorize(tags: Record<string, string>): string | null {
   return null;
 }
 
+/** Returns true for shortened Google Maps URLs that contain no coordinates */
+function isShortenedMapsUrl(url: string): boolean {
+  return /maps\.app\.goo\.gl|goo\.gl\/maps/i.test(url);
+}
+
+/**
+ * Try all known coordinate patterns in a Google Maps URL.
+ * Works for: @lat,lon · ?q=lat,lon · ?ll=lat,lon · /place/lat,lon · ?sll=lat,lon
+ */
+function extractCoordsFromUrl(url: string): { lat: number; lon: number } | null {
+  const patterns = [
+    /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /[?&]q=(-?\d+\.\d+)[,+](-?\d+\.\d+)/,
+    /[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /\/place\/(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /[?&]sll=(-?\d+\.\d+),(-?\d+\.\d+)/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]) };
+  }
+  return null;
+}
+
+/**
+ * Resolve coordinates for the property:
+ * 1. Direct extraction from Google Maps URL (non-shortened links)
+ * 2. Backend resolver for shortened links (goo.gl, maps.app.goo.gl)
+ *    → backend follows the redirect chain server-side and returns lat/lon
+ * 3. Nominatim geocoding using the location text as fallback
+ */
 async function resolveCoords(
   location: string,
   googleMapLink?: string,
 ): Promise<{ lat: number; lon: number } | null> {
-  // 1. Try to extract coordinates directly from a Google Maps link
-  if (googleMapLink) {
-    const m = googleMapLink.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-    if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]) };
+  const link = googleMapLink?.trim();
+
+  if (link) {
+    // 1a. Direct URL with embedded coordinates
+    if (!isShortenedMapsUrl(link)) {
+      const fromLink = extractCoordsFromUrl(link);
+      if (fromLink) {
+        console.log('[NearbyFacilities] Coords from Google Maps URL:', fromLink);
+        return fromLink;
+      }
+    }
+
+    // 1b. Shortened URL — ask the backend to follow the redirect and return coordinates
+    try {
+      const { data } = await utilAPI.resolveMapsLink(link);
+      if (data.lat != null && data.lon != null) {
+        console.log('[NearbyFacilities] Coords from backend resolver:', data.lat, data.lon);
+        return { lat: data.lat, lon: data.lon };
+      }
+      // Backend returned a resolved URL but no coords — try parsing it directly
+      if (data.resolvedUrl) {
+        const fromResolved = extractCoordsFromUrl(data.resolvedUrl);
+        if (fromResolved) {
+          console.log('[NearbyFacilities] Coords from resolved URL:', fromResolved);
+          return fromResolved;
+        }
+      }
+    } catch (err) {
+      console.warn('[NearbyFacilities] Backend resolver failed, falling back to Nominatim:', err);
+    }
   }
 
-  // 2. Geocode via Nominatim — no custom User-Agent (forbidden browser header)
+  // 2. Geocode via Nominatim using the location text
+  if (!location?.trim()) return null;
   try {
-    const url =
+    // First try with India country code (faster, more accurate for Indian properties)
+    const r1 = await fetch(
       `https://nominatim.openstreetmap.org/search` +
-      `?q=${encodeURIComponent(location)}&format=json&limit=1&addressdetails=0`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Nominatim ${res.status}`);
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) {
-      return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+      `?q=${encodeURIComponent(location)}&format=json&limit=1&addressdetails=0&countrycodes=in`
+    );
+    if (r1.ok) {
+      const d1 = await r1.json();
+      if (Array.isArray(d1) && d1.length > 0) {
+        console.log('[NearbyFacilities] Coords from Nominatim (India):', d1[0]);
+        return { lat: parseFloat(d1[0].lat), lon: parseFloat(d1[0].lon) };
+      }
+    }
+    // Retry globally — location might be formatted differently
+    const r2 = await fetch(
+      `https://nominatim.openstreetmap.org/search` +
+      `?q=${encodeURIComponent(location)}&format=json&limit=1&addressdetails=0`
+    );
+    if (r2.ok) {
+      const d2 = await r2.json();
+      if (Array.isArray(d2) && d2.length > 0) {
+        console.log('[NearbyFacilities] Coords from Nominatim (global):', d2[0]);
+        return { lat: parseFloat(d2[0].lat), lon: parseFloat(d2[0].lon) };
+      }
     }
   } catch (err) {
-    console.error('[NearbyFacilities] Geocoding failed:', err);
+    console.error('[NearbyFacilities] Nominatim geocoding failed:', err);
   }
   return null;
 }

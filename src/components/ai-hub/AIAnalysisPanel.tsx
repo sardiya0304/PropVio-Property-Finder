@@ -6,7 +6,7 @@ import {
   Trophy,
   AlertCircle,
 } from 'lucide-react';
-import type { PropertyAnalysis } from '../../pages/AIPropertyHubPage';
+import type { PropertyAnalysis } from '../../types/ai-hub';
 
 interface Props {
   analysis: PropertyAnalysis | null;

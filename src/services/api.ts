@@ -72,6 +72,17 @@ export const propertiesAPI = {
 
   filter: (filters: Record<string, unknown>) =>
     apiClient.post('/product/filter', filters),
+
+  getRecommendations: (location: string, limit = 6) =>
+    apiClient.get(`/product/recommendations?location=${encodeURIComponent(location)}&limit=${limit}`),
+};
+
+// Utility — Google Maps URL resolution (follows shortened link redirects server-side)
+export const utilAPI = {
+  resolveMapsLink: (url: string) =>
+    apiClient.get<{ lat?: number; lon?: number; resolvedUrl?: string; error?: string }>(
+      `/util/resolve-maps?url=${encodeURIComponent(url)}`
+    ),
 };
 
 // User-submitted listings — Spring Boot: /api/user/properties

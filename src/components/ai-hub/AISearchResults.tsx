@@ -4,7 +4,7 @@ import {
   ChevronDown, ChevronUp, AlertTriangle, CheckCircle,
   X, BarChart2, CheckCircle2, Compass, Building2, Sparkles,
 } from 'lucide-react';
-import type { ScrapedProperty, PropertyAnalysis, PropertyOverview } from '../../pages/AIPropertyHubPage';
+import type { ScrapedProperty, PropertyAnalysis, PropertyOverview } from '../../types/ai-hub';
 
 interface Props {
   properties: ScrapedProperty[];

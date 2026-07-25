@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Sparkles, MapPin, IndianRupee, Home, Building2, Search, Loader2, KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react';
-import type { SearchParams } from '../../pages/AIPropertyHubPage';
+import type { SearchParams } from '../../types/ai-hub';
 import AIApiKeyModal from './AIApiKeyModal';
 import { apiKeyStorage } from '../../services/api';
 

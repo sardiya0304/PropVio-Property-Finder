@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { userListingsAPI } from '../services/api';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
+import MapLocationPicker from '../components/property/MapLocationPicker';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -391,18 +392,19 @@ const AddPropertyPage: React.FC = () => {
                   className="w-full border border-[#E6E0DA] rounded-lg px-4 py-2.5 font-manrope text-sm text-[#221410] focus:outline-none focus:ring-2 focus:ring-[#D4755B]/40 focus:border-[#D4755B]"
                 />
               </div>
-              <div>
-                <label className="block font-manrope text-sm font-medium text-[#374151] mb-1">
-                  Google Maps Link <span className="text-[#6B7280] font-normal">(optional)</span>
-                </label>
-                <input
-                  name="googleMapLink"
-                  value={form.googleMapLink}
-                  onChange={handleChange}
-                  placeholder="https://maps.google.com/..."
-                  className="w-full border border-[#E6E0DA] rounded-lg px-4 py-2.5 font-manrope text-sm text-[#221410] focus:outline-none focus:ring-2 focus:ring-[#D4755B]/40 focus:border-[#D4755B]"
-                />
-              </div>
+            </div>
+
+            {/* Map location picker */}
+            <div className="mt-5">
+              <MapLocationPicker
+                value={form.googleMapLink}
+                onChange={(link) => setForm((prev) => ({ ...prev, googleMapLink: link }))}
+                onAddressFound={(addr) => {
+                  if (!form.location) {
+                    setForm((prev) => ({ ...prev, location: addr }));
+                  }
+                }}
+              />
             </div>
           </section>
 
