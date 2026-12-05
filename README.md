@@ -10,7 +10,7 @@ _User-facing React application for the Propvio platform._
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Propvio.vercel.app-2ea44f?style=for-the-badge&logo=vercel)](https://Propvio.vercel.app)
-[![Portfolio](https://img.shields.io/badge/Portfolio-Aayush_Vaghela-000000?style=for-the-badge)](https://aayush-vaghela.vercel.app/)
+
 
 </div>
 
