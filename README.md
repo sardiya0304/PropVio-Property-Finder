@@ -1,16 +1,18 @@
-<div align="center">
+ <div align="center">
 
 # Propvio — Frontend 🌐
 
-_User-facing React application for the Propvio platform._
+**AI-Powered Real Estate Platform**
 
+A modern React-based frontend for Propvio, an AI-powered real estate platform that helps users discover, explore, buy, rent, and sell properties with intelligent property insights and recommendations.
+
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.java.com)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Propvio.vercel.app-2ea44f?style=for-the-badge&logo=vercel)](https://Propvio.vercel.app)
-
 
 </div>
 
@@ -18,149 +20,171 @@ _User-facing React application for the Propvio platform._
 
 ## ✨ Features
 
-- **Property Browsing** — Filter by type, price, availability, and amenities with interactive grid/list views.
-- **Property Details** — Comprehensive image gallery, amenities list, and integrated appointment booking via ImageKit.
-- **User Authentication** — Secure sign up, log in, and password recovery.
-- **Appointment Booking** — Seamlessly schedule property viewings as a guest or authenticated user.
-- **AI Property Hub** — In-browser GPT-4.1 powered search and holistic market analysis (requires local enablement).
-- **SEO Optimized** — Built-in structured data generation, sitemap mapping, `robots.txt`, and per-page meta tags.
-- **Page Transitions** — Fluid UI animations powered by Framer Motion.
+- **Property Browsing & Discovery** — Explore properties for buying and renting with interactive search, filters, and property listings.
+- **Advanced Property Filtering** — Filter properties based on location, property type, price range, availability, and amenities.
+- **Property Details** — View comprehensive property information, image galleries, specifications, and available amenities.
+- **AI-Powered Price Estimation** — Get estimated property prices based on location, area, BHK configuration, and amenities using AI.
+- **AI Property Recommendations** — Discover relevant properties through personalized recommendations based on user preferences and interactions.
+- **Nearby Facilities Finder** — Explore nearby facilities and important locations around properties.
+- **User Authentication** — Secure registration, login, and password recovery with JWT-based authentication.
+- **Appointment Booking** — Schedule property viewings and manage appointment requests.
+- **Admin Integration** — Connect with backend functionality for property moderation and platform management.
+- **Responsive UI** — User-friendly interface optimized for desktop, tablet, and mobile devices.
+- **SEO Optimization** — Structured data, sitemap, robots.txt, and page-specific metadata.
+- **Smooth Animations** — Interactive page transitions and animations powered by Framer Motion.
 
 ---
 
 ## 💻 Tech Stack
 
-| Category             | Technology                       |
-| -------------------- | -------------------------------- |
-| **Framework**        | React 18.3 + TypeScript + Vite 6 |
-| **Styling**          | Tailwind CSS v4 + PostCSS        |
-| **State Management** | React Context API                |
-| **Routing**          | React Router v7                  |
-| **HTTP Client**      | Axios                            |
-| **Animations**       | Framer Motion                    |
-| **Icons**            | Lucide React                     |
+| Category | Technology |
+|---|---|
+| **Frontend Framework** | React 18.3 |
+| **Language** | TypeScript |
+| **Build Tool** | Vite 6 |
+| **Styling** | Tailwind CSS v4 + PostCSS |
+| **State Management** | React Context API |
+| **Routing** | React Router v7 |
+| **HTTP Client** | Axios |
+| **Animations** | Framer Motion |
+| **Icons** | Lucide React |
+| **Backend Integration** | Spring Boot REST APIs |
+| **Authentication** | JWT Authentication |
+
+---
+
+## 🤖 AI Integration
+
+Propvio integrates AI-powered functionality through its Spring Boot backend.
+
+- **AI Property Price Estimation:** Estimates property prices using location, locality, area, BHK configuration, and amenities.
+- **Intelligent Property Recommendations:** Provides relevant property suggestions based on user interactions and property information.
+- **Market Insights:** Generates property insights and estimated price ranges using OpenAI GPT-4o-mini through Spring AI.
+
+The frontend communicates with backend REST APIs to access these AI-powered features.
 
 ---
 
 ## 🚀 Quick Start
 
-<details>
-<summary><strong>1. Installation & Setup</strong></summary>
+### 1. Installation & Setup
 
 ```bash
 cd frontend
 npm install
+```
+
+Create the environment configuration file:
+
+```bash
 cp .env.example .env.local
 ```
 
-Edit the `.env.local` file to include your connection parameters.
-
-</details>
-
-<details>
-<summary><strong>2. Configure Environment Variables</strong></summary>
+### 2. Configure Environment Variables
 
 Create or edit `frontend/.env.local`:
 
 ```env
-# Required — points to your backend API
-VITE_API_BASE_URL=http://localhost:4000
+# Backend Spring Boot API URL
+VITE_API_BASE_URL=http://localhost:8080
 
-# Optional — set to "true" to enable AI Property Hub locally
+# Optional: Enable AI Property Hub locally
 VITE_ENABLE_AI_HUB=true
 ```
 
-> **Note:** Do not set `VITE_ENABLE_AI_HUB` on Vercel. Leaving it unset disables the aggressive AI Hub fetching on the live site (saving API credits) and presents a localized "run locally" modal instead.
+**Note:** Keep environment variables consistent with your backend deployment configuration. Do not expose private API keys or backend secrets in frontend environment variables.
 
-</details>
-
-<details>
-<summary><strong>3. Run the Development Server</strong></summary>
+### 3. Run Development Server
 
 ```bash
 npm run dev
 ```
 
-Frontend runs at **http://localhost:5173**
+Frontend runs at:
 
-</details>
+```text
+http://localhost:5173
+```
 
 ---
 
 ## 🗺️ Page Routing
 
-| Page            | Route              | Description                                              |
-| --------------- | ------------------ | -------------------------------------------------------- |
-| Home            | `/`                | Hero section, featured properties, about snippets        |
-| Properties      | `/properties`      | Browse catalog with robust interactive filters           |
-| Property Detail | `/properties/:id`  | Full multimedia details and booking capabilities         |
-| AI Property Hub | `/ai-hub`          | Natural language GPT-4.1 search (local environment only) |
-| About           | `/about`           | Team overview and company information                    |
-| Contact         | `/contact`         | User contact form submission                             |
-| Sign In         | `/signin`          | Authenticate user                                        |
-| Sign Up         | `/signup`          | Register new user                                        |
-| Forgot Password | `/forgot-password` | Password reset request pipeline                          |
+| Page | Route | Description |
+|---|---|---|
+| Home | `/` | Homepage with featured properties and platform information |
+| Properties | `/properties` | Browse and filter available properties |
+| Property Details | `/properties/:id` | Detailed property information and appointment booking |
+| AI Property Hub | `/ai-hub` | AI-powered property search and insights |
+| About | `/about` | Platform and team information |
+| Contact | `/contact` | Contact form and user inquiries |
+| Sign In | `/signin` | User authentication |
+| Sign Up | `/signup` | New user registration |
+| Forgot Password | `/forgot-password` | Password recovery |
 
 ---
 
 ## 📂 Project Structure
 
-<details>
-<summary><strong>Explore Directory Tree</strong></summary>
-
 ```text
-frontend/src/
-├── components/
-│   ├── ai-hub/           → AI Property Hub functional components
-│   ├── common/           → Universal elements (Navbar, Footer, SEO, PageTransition)
-│   ├── home/             → Modular Homepage sections
-│   ├── properties/       → Filter sidebar, property cards, catalog layouts
-│   ├── property-details/ → Multimedia gallery, amenities parser, booking form
-│   ├── about/            → About page subsections
-│   └── contact/          → Contact interface
-├── contexts/             → Global React Context (e.g., AuthContext)
-├── hooks/                → Custom React utilities (e.g., useSEO)
-├── pages/                → Complete route components (Lazy-loaded)
-├── services/             → Centralized network interface (`api.ts` Axios wrapper)
-└── styles/               → Global CSS and Tailwind configurations
+frontend/
+└── src/
+    ├── components/
+    │   ├── ai-hub/           # AI Property Hub components
+    │   ├── common/           # Navbar, Footer, SEO, PageTransition
+    │   ├── home/             # Homepage sections
+    │   ├── properties/       # Property cards, filters, catalog
+    │   ├── property-details/ # Property gallery and booking
+    │   ├── about/            # About page components
+    │   └── contact/          # Contact interface
+    │
+    ├── contexts/             # Global React Context
+    ├── hooks/                # Custom React hooks
+    ├── pages/                # Application pages
+    ├── services/              # API integration using Axios
+    └── styles/                # Global CSS and Tailwind styles
 ```
-
-</details>
 
 ---
 
 ## 📜 Available Scripts
 
-| Script            | Action                                                     |
-| ----------------- | ---------------------------------------------------------- |
-| `npm run dev`     | Launch Vite development server with hot module replacement |
-| `npm run build`   | Compile robust production-ready bundle                     |
-| `npm run preview` | Serve and preview the compiled production build locally    |
-| `npm run lint`    | Execute ESLint for code formatting and standard reviews    |
+| Script | Description |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Generate the production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint checks |
 
 ---
 
-## 🌐 Deployment Pipeline
+## 🌐 Deployment
 
-**Vercel Production Deployments:**
+**Production Deployment using Vercel**
 
-1. Push your latest branch to GitHub.
+1. Push the latest changes to GitHub.
 2. Import the repository into [Vercel](https://vercel.com).
-3. Set **Root Directory** to `frontend`.
-4. Inject environment variable: `VITE_API_BASE_URL` mapped to your Render backend URL.
-5. **Critically:** Do not set `VITE_ENABLE_AI_HUB` in Vercel to preserve limits.
-6. Trigger Deploy.
+3. Set the root directory to `frontend`.
+4. Configure `VITE_API_BASE_URL` with your deployed Spring Boot backend URL.
+5. Configure other required frontend environment variables.
+6. Deploy the application.
 
-Currently live at: **https://Propvio.vercel.app**
+**Live Application:** https://Propvio.vercel.app
+
+---
+
+## 🔗 Associated Applications
+
+- [Backend README](../backend/README.md)
+- [Admin Panel README](../admin/README.md)
+- [Main Project README](../README.md)
 
 ---
 
 <div align="center">
 
-**Associated Applications**
+**Propvio — Find Your Perfect Property with AI Precision**
 
-[Backend README](../backend/README.md) • [Admin Panel README](../admin/README.md) • [Root Interface](../README.md)
+Developed by **Ankush Sardiya**
 
-_Built by [Aayush Vaghela](https://aayush-vaghela.vercel.app/)_
-
-</div>
+</div>v
